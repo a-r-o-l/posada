@@ -1,0 +1,40 @@
+import { NextResponse } from "next/server";
+import { supabaseAdmin } from "@/supabase/supabase";
+
+// Chequeo de salud para el aviso de caídas (UptimeRobot lo visita cada 5 min).
+// Prueba con la llave maestra (la misma que usa el aviso de pago de Mercado
+// Pago) una lectura mínima en la base. Si la llave se borra o la base no
+// responde, contesta 503 y llega el aviso. No devuelve datos de nadie.
+export const dynamic = "force-dynamic";
+
+const sinCache = { "Cache-Control": "no-store, max-age=0" };
+
+export async function GET() {
+  const faltan = ["NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY", "MP_ACCESS_TOKEN"].filter(
+    (nombre) => !process.env[nombre],
+  );
+  if (faltan.length) {
+    return new NextResponse(`FALLA: falta configurar ${faltan.join(", ")}`, {
+      status: 503,
+      headers: sinCache,
+    });
+  }
+
+  try {
+    const { error } = await supabaseAdmin.from("schools").select("id").limit(1);
+    if (error) {
+      return new NextResponse(`FALLA: base o llave (${error.message})`, {
+        status: 503,
+        headers: sinCache,
+      });
+    }
+  } catch (err) {
+    const mensaje = err instanceof Error ? err.message : "error desconocido";
+    return new NextResponse(`FALLA: base (${mensaje})`, {
+      status: 503,
+      headers: sinCache,
+    });
+  }
+
+  return new NextResponse("OK", { status: 200, headers: sinCache });
+}
