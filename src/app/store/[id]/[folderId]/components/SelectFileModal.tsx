@@ -31,6 +31,30 @@ interface IProductWithQuantity extends Product {
   isDownloadable?: boolean;
 }
 
+// Productos que necesitan el RETRATO del chico: si se piden desde la foto del
+// grupo no sabemos qué retrato quieren. Se reconocen por el nombre (cada
+// colegio tiene su propia lista). No incluye los Photobook de Comunión/Promesa
+// (los arma Cris con fotos del evento).
+const SOLO_RETRATO =
+  /carpeta|photo ?book|foto ?book|combo|m[uú]ltiple|no grupo|archivo digital|retrato digital/i;
+const EXCEPCIONES = /comuni[oó]n|promesa/i;
+
+const esSoloRetrato = (nombre: string) =>
+  SOLO_RETRATO.test(nombre) && !EXCEPCIONES.test(nombre);
+
+const AVISO_SOLO_RETRATO =
+  "Este producto se pide desde el RETRATO de tu hijo/a (la Carpeta y el Photobook ya incluyen el grupo).";
+
+function CartelGrupo() {
+  return (
+    <div className="mx-4 lg:mx-auto mb-3 max-w-[700px] rounded-md border border-amber-300 bg-amber-50 px-4 py-2 text-center text-xs lg:text-sm text-amber-900">
+      Esta es una <b>foto de grupo</b>. La <b>Carpeta</b>, el <b>Photobook</b>{" "}
+      y la <b>Múltiple</b> se piden desde el <b>RETRATO</b> de tu hijo/a: tocá
+      su foto y elegilos ahí (el grupo va incluido).
+    </div>
+  );
+}
+
 function SelectFileModal({
   file,
   open,
@@ -71,6 +95,9 @@ function SelectFileModal({
       ),
     );
   };
+
+  const bloqueadoEnGrupo = (item: Product) =>
+    !!file?.is_group && esSoloRetrato(item.name || "");
 
   const addHandler = () => {
     if (!file) {
@@ -117,6 +144,7 @@ function SelectFileModal({
             Lista de productos disponibles para el archivo
           </DrawerDescription>
         </DrawerHeader>
+        {file?.is_group && <CartelGrupo />}
         <div className="h-full hidden flex-row w-full gap-5 justify-center overflow-y-auto lg:flex">
           <div className="h-[500px] flex items-center justify-center">
             <div className="w-80 h-80 flex justify-center">
@@ -143,23 +171,17 @@ function SelectFileModal({
                     <SelectFileTableRow
                       item={item}
                       key={item.id}
-                      disabled={
-                        (file?.is_group && item?.order === 1) ?? undefined
-                      }
+                      disabled={bloqueadoEnGrupo(item)}
                       onPlus={() => {
-                        if (file?.is_group && item.order === 1) {
-                          toast.error(
-                            "Este producto no esta habilitado para fotos grupales",
-                          );
+                        if (bloqueadoEnGrupo(item)) {
+                          toast.error(AVISO_SOLO_RETRATO);
                           return;
                         }
                         handlePlus(item.id);
                       }}
                       onMinus={() => {
-                        if (file?.is_group && item.order === 1) {
-                          toast.error(
-                            "Este producto no esta habilitado para fotos grupales",
-                          );
+                        if (bloqueadoEnGrupo(item)) {
+                          toast.error(AVISO_SOLO_RETRATO);
                           return;
                         }
                         handleMinus(item.id);
@@ -233,23 +255,17 @@ function SelectFileModal({
                     <SelectFileTableRow
                       item={item}
                       key={item.id}
-                      disabled={
-                        (file?.is_group && item?.order === 1) ?? undefined
-                      }
+                      disabled={bloqueadoEnGrupo(item)}
                       onPlus={() => {
-                        if (file?.is_group && item.order === 1) {
-                          toast.error(
-                            "Este producto no esta habilitado para fotos grupales",
-                          );
+                        if (bloqueadoEnGrupo(item)) {
+                          toast.error(AVISO_SOLO_RETRATO);
                           return;
                         }
                         handlePlus(item.id);
                       }}
                       onMinus={() => {
-                        if (file?.is_group && item.order === 1) {
-                          toast.error(
-                            "Este producto no esta habilitado para fotos grupales",
-                          );
+                        if (bloqueadoEnGrupo(item)) {
+                          toast.error(AVISO_SOLO_RETRATO);
                           return;
                         }
                         handleMinus(item.id);
