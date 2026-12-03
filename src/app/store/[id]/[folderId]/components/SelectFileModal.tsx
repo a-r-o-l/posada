@@ -36,7 +36,7 @@ interface IProductWithQuantity extends Product {
 // colegio tiene su propia lista). No incluye los Photobook de Comunión/Promesa
 // (los arma Cris con fotos del evento).
 const SOLO_RETRATO =
-  /carpeta|photo ?book|foto ?book|combo|m[uú]ltiple|no grupo|archivo digital|retrato digital/i;
+  /carpeta|photo ?book|foto ?book|combo|m[uú]ltiple|no grupo|archivo digital|retrato digital|im[aá]n/i;
 const EXCEPCIONES = /comuni[oó]n|promesa/i;
 
 const esSoloRetrato = (nombre: string) =>
@@ -48,9 +48,10 @@ const AVISO_SOLO_RETRATO =
 function CartelGrupo() {
   return (
     <div className="mx-4 lg:mx-auto mb-3 max-w-[700px] rounded-md border border-amber-300 bg-amber-50 px-4 py-2 text-center text-xs lg:text-sm text-amber-900">
-      Esta es una <b>foto de grupo</b>. La <b>Carpeta</b>, el <b>Photobook</b>{" "}
-      y la <b>Múltiple</b> se piden desde el <b>RETRATO</b> de tu hijo/a: tocá
-      su foto y elegilos ahí (el grupo va incluido).
+      Esta es una <b>foto de grupo</b>. La <b>Carpeta</b>, el{" "}
+      <b>Photobook</b>, la <b>Múltiple</b> y el <b>Imán</b> se piden desde el{" "}
+      <b>RETRATO</b> de tu hijo/a: tocá su foto y elegilos ahí (la Carpeta y el
+      Photobook ya incluyen el grupo).
     </div>
   );
 }
