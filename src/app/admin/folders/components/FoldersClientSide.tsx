@@ -215,10 +215,13 @@ function FoldersClientSide({
                     >
                       <div className="flex items-center gap-2">
                         <Input
+                          key={`${folder.id}-${folder.ventas_hasta ?? ""}`}
                           type="date"
                           className="w-40"
                           defaultValue={folder.ventas_hasta?.slice(0, 10) || ""}
                           onBlur={(e) => {
+                            // Fecha a medio escribir: no se guarda nada
+                            if (e.target.validity.badInput) return;
                             const nueva = e.target.value || null;
                             if (nueva !== (folder.ventas_hasta?.slice(0, 10) || null)) {
                               ponerCierre([folder], nueva);

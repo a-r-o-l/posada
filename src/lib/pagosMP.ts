@@ -101,17 +101,17 @@ export async function revisarPendientes({
   const desde = new Date(Date.now() - dias * 24 * 60 * 60 * 1000).toISOString();
   const { data, error } = await supabaseAdmin
     .from("sales")
-    .select("id, order, status, status_detail, transfer_proof_url")
+    .select("id, order, status, status_detail, payment_type_id")
     .or("status.is.null,status.neq.approved")
     .gte("created_at", desde)
     .is("transfer_proof_url", null)
-    .or("payment_type_id.is.null,payment_type_id.neq.transfer")
     .order("created_at", { ascending: false })
     .limit(limite);
   if (error) throw new Error(error.message);
 
   const resultado = { revisadas: 0, pagadas: [] as string[], actualizadas: 0 };
-  for (const venta of data || []) {
+  const ventas = (data || []).filter((v) => v.payment_type_id !== "transfer");
+  for (const venta of ventas) {
     const r = await revisarVenta(venta as VentaARevisar);
     resultado.revisadas++;
     if (r === "pagada") resultado.pagadas.push(venta.order);

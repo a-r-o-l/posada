@@ -6,7 +6,10 @@
 // Se usa al subir fotos para marcarlas como grupo (después se puede
 // destildar a mano en el panel).
 const RETRATO =
-  /^[A-Z]{2,4}\d?(?:[ _-]+[A-Z]{1,2})?[ _-]*[A-Z]?\d{1,5}(?:[ _-]\d{1,3})?$/i;
+  /^_?[A-Z]{2,4}\d?(?:[ _-]+[A-Z]{1,2})?[ _-]*[A-Z]?\d{1,5}(?:[ _-]\d{1,3})?$/i;
+// Agregados de copias/ediciones que no cambian qué foto es:
+// "VBE-0456 (2)", "VBE-0456-Editar", "VBE-0456 copia", "VBE-0456-editar-2"
+const AGREGADOS = /(?:\s*\(\d+\)|[ _-]+(?:editar|edit|copia|copy)(?:[ _-]*\d+)?)+$/i;
 const PALABRAS_GRUPO = /grupo|divertid|sala|completa|juntos|formal/i;
 
 export const pareceGrupo = (nombreArchivo: string): boolean => {
@@ -14,7 +17,8 @@ export const pareceGrupo = (nombreArchivo: string): boolean => {
     .split(/[\\/]/)
     .pop()!
     .replace(/\.[a-z0-9]+$/i, "")
-    .trim();
+    .trim()
+    .replace(AGREGADOS, "");
   if (!base) return false;
   if (PALABRAS_GRUPO.test(base)) return true;
   return !RETRATO.test(base);

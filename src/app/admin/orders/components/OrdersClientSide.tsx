@@ -336,13 +336,11 @@ function OrdersClientSide({ schools = [] }: { schools?: School[] | [] }) {
                     const r = await revisarPendientesEnMP();
                     if (r.success) {
                       toast.success(r.message, { duration: 10000 });
-                      if (r.pagadas) {
-                        fetchSalesByDateRef.current(
-                          date?.from?.toISOString().split("T")[0] || "",
-                          date?.to?.toISOString().split("T")[0] || "",
-                          state,
-                        );
-                      }
+                      fetchSalesByDateRef.current(
+                        date?.from?.toISOString().split("T")[0] || "",
+                        date?.to?.toISOString().split("T")[0] || "",
+                        state,
+                      );
                     } else {
                       toast.error(r.message);
                     }

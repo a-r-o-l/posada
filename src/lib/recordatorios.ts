@@ -19,6 +19,8 @@ interface VentaPendiente {
   total: number | null;
   account_id: string;
   created_at: string;
+  status: string | null;
+  payment_type_id: string | null;
   profile: { email: string | null; name: string | null } | null;
 }
 
@@ -49,12 +51,11 @@ export async function mandarRecordatorios(): Promise<number> {
   const { data, error } = await supabaseAdmin
     .from("sales")
     .select(
-      "id, order, total, account_id, created_at, profile:profile(email, name)",
+      "id, order, total, account_id, created_at, status, payment_type_id, profile:profile(email, name)",
     )
     .or("status.is.null,status.neq.approved")
     .is("recordatorio_enviado", null)
     .is("transfer_proof_url", null)
-    .or("payment_type_id.is.null,payment_type_id.neq.transfer")
     .gt("total", 0)
     .gte("created_at", desde)
     .lte("created_at", hasta)
@@ -62,8 +63,18 @@ export async function mandarRecordatorios(): Promise<number> {
     .limit(MAXIMO_POR_VUELTA);
   if (error) throw new Error(error.message);
 
+  // Fuera: transferencias (las revisa Cris) y pagos que todavía se están
+  // procesando (tarjeta en revisión, Rapipago/Pago Fácil esperando el pago)
+  const EN_PROCESO = ["in_process", "authorized"];
+  const PAGO_EN_EFECTIVO = ["ticket", "atm", "bank_transfer", "transfer"];
+  const ventas = ((data || []) as unknown as VentaPendiente[]).filter(
+    (v) =>
+      !EN_PROCESO.includes(v.status || "") &&
+      !PAGO_EN_EFECTIVO.includes(v.payment_type_id || ""),
+  );
+
   let enviados = 0;
-  for (const venta of (data || []) as unknown as VentaPendiente[]) {
+  for (const venta of ventas) {
     const email = (venta.profile?.email || "").trim();
 
     // ¿Pagó después otra orden? Entonces reintentó y ya está: no se le escribe
@@ -87,11 +98,15 @@ export async function mandarRecordatorios(): Promise<number> {
     }
 
     // Se anota aunque no se haya mandado (ya resuelto / mail inválido) para
-    // no volver a evaluarla en cada vuelta
-    await supabaseAdmin
+    // no volver a evaluarla en cada vuelta. Si NO se puede anotar, se corta
+    // todo: si no, la misma familia recibiría el mail en cada vuelta.
+    const { error: errorAnotar } = await supabaseAdmin
       .from("sales")
       .update({ recordatorio_enviado: new Date().toISOString() })
       .eq("id", venta.id);
+    if (errorAnotar) {
+      throw new Error("no se pudo anotar el recordatorio: " + errorAnotar.message);
+    }
   }
   return enviados;
 }
