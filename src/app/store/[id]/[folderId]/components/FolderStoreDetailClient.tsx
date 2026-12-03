@@ -12,6 +12,7 @@ import { useProducts } from "@/supabase/hooks/client/useProducts";
 import { File } from "@/supabase/models/file";
 import { useFiles } from "@/supabase/hooks/client/useFiles";
 import { Loader2 } from "lucide-react";
+import { fechaCorta, ventaCerrada } from "@/lib/ventas";
 
 function FolderStoreDetailClient({ folderId }: { folderId: string }) {
   const router = useRouter();
@@ -25,6 +26,8 @@ function FolderStoreDetailClient({ folderId }: { folderId: string }) {
     if (!folder) return null;
     return folder.school;
   }, [folder]);
+
+  const cerrada = ventaCerrada(folder?.ventas_hasta);
 
   useEffect(() => {
     if (folderId) {
@@ -122,6 +125,14 @@ function FolderStoreDetailClient({ folderId }: { folderId: string }) {
       lg:border-t-0
       lg:rounded-r-3xl items-start lg:border-l-8 border-[#139FDC] h-full overflow-y-auto justify-center lg:justify-normal"
       >
+        {cerrada && (
+          <div className="w-full rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-center text-sm text-amber-900">
+            La venta de las fotos de esta carpeta <b>cerró el{" "}
+            {fechaCorta(folder?.ventas_hasta)}</b>. Podés verlas, pero ya no se
+            pueden comprar. Ante cualquier duda escribinos a
+            contacto@fotosposada.com.ar.
+          </div>
+        )}
         {loading ? (
           <div className="w-full h-60 justify-center items-center flex">
             <Loader2 className="animate-spin h-8 w-8" />
@@ -143,6 +154,7 @@ function FolderStoreDetailClient({ folderId }: { folderId: string }) {
         onClose={() => setFileModal(null)}
         file={fileModal}
         products={products}
+        cerradaEl={cerrada ? fechaCorta(folder?.ventas_hasta) : null}
       />
     </div>
   );

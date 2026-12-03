@@ -14,7 +14,9 @@ export async function GET() {
     (nombre) => !process.env[nombre],
   );
   if (faltan.length) {
-    return new NextResponse(`FALLA: falta configurar ${faltan.join(", ")}`, {
+    // Sin nombres de variables: "MP_ACCESS_TOKEN" contiene "OK" y engañaría
+    // al aviso (que busca "OK")
+    return new NextResponse(`FALLA: faltan ${faltan.length} llave(s) en Railway`, {
       status: 503,
       headers: sinCache,
     });

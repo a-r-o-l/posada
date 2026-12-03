@@ -52,6 +52,8 @@ export interface Sale {
   collector_id: string | null;
   payer: SalePayer | null;
   is_new_sale: boolean | null;
+  // Cuándo se mandó el mail de "tu pedido quedó sin pagar" (null = nunca)
+  recordatorio_enviado?: string | null;
   created_at: string | null;
   updated_at: string | null;
 }

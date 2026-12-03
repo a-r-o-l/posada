@@ -61,11 +61,14 @@ function SelectFileModal({
   open,
   onClose,
   products,
+  cerradaEl = null,
 }: {
   file: File | null;
   open: boolean;
   onClose: () => void;
   products: Product[];
+  // Fecha (dd/mm/aaaa) en que cerró la venta de la carpeta; null = abierta
+  cerradaEl?: string | null;
 }) {
   const addProduct = useCartStore((state) => state.addProduct);
   const [data, setData] = useState([] as IProductWithQuantity[]);
@@ -97,12 +100,21 @@ function SelectFileModal({
     );
   };
 
+  // Venta cerrada: todo bloqueado. Foto de grupo: lo que va con retrato.
   const bloqueadoEnGrupo = (item: Product) =>
-    !!file?.is_group && esSoloRetrato(item.name || "");
+    !!cerradaEl || (!!file?.is_group && esSoloRetrato(item.name || ""));
+  const avisoBloqueo = cerradaEl
+    ? `La venta de esta carpeta cerró el ${cerradaEl}: ya no se puede comprar.`
+    : AVISO_SOLO_RETRATO;
 
   const addHandler = () => {
     if (!file) {
       return toast.error("No se ha seleccionado un archivo");
+    }
+    if (cerradaEl) {
+      return toast.error(
+        `La venta de esta carpeta cerró el ${cerradaEl}: ya no se puede comprar.`,
+      );
     }
     const selectedItems = data
       .filter((i) => i.quantity > 0)
@@ -145,7 +157,14 @@ function SelectFileModal({
             Lista de productos disponibles para el archivo
           </DrawerDescription>
         </DrawerHeader>
-        {file?.is_group && <CartelGrupo />}
+        {cerradaEl ? (
+          <div className="mx-4 lg:mx-auto mb-3 max-w-[700px] rounded-md border border-red-300 bg-red-50 px-4 py-2 text-center text-xs lg:text-sm text-red-900">
+            La venta de esta carpeta <b>cerró el {cerradaEl}</b>: ya no se
+            pueden comprar estas fotos.
+          </div>
+        ) : (
+          file?.is_group && <CartelGrupo />
+        )}
         <div className="h-full hidden flex-row w-full gap-5 justify-center overflow-y-auto lg:flex">
           <div className="h-[500px] flex items-center justify-center">
             <div className="w-80 h-80 flex justify-center">
@@ -175,14 +194,14 @@ function SelectFileModal({
                       disabled={bloqueadoEnGrupo(item)}
                       onPlus={() => {
                         if (bloqueadoEnGrupo(item)) {
-                          toast.error(AVISO_SOLO_RETRATO);
+                          toast.error(avisoBloqueo);
                           return;
                         }
                         handlePlus(item.id);
                       }}
                       onMinus={() => {
                         if (bloqueadoEnGrupo(item)) {
-                          toast.error(AVISO_SOLO_RETRATO);
+                          toast.error(avisoBloqueo);
                           return;
                         }
                         handleMinus(item.id);
@@ -259,14 +278,14 @@ function SelectFileModal({
                       disabled={bloqueadoEnGrupo(item)}
                       onPlus={() => {
                         if (bloqueadoEnGrupo(item)) {
-                          toast.error(AVISO_SOLO_RETRATO);
+                          toast.error(avisoBloqueo);
                           return;
                         }
                         handlePlus(item.id);
                       }}
                       onMinus={() => {
                         if (bloqueadoEnGrupo(item)) {
-                          toast.error(AVISO_SOLO_RETRATO);
+                          toast.error(avisoBloqueo);
                           return;
                         }
                         handleMinus(item.id);

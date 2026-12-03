@@ -3,8 +3,14 @@
 import { generateRandomNumber } from "@/lib/utilsFunctions";
 import { createClient } from "@/supabase/server";
 import { serverUploadFile } from "@/supabase/serverStorage";
+import { carpetasCerradas, mensajeCerradas } from "@/lib/ventasServidor";
 
 export const createTransferSale = async (payload: FormData) => {
+  // Carpetas con la venta cerrada: tampoco por transferencia
+  const cerradas = await carpetasCerradas(payload);
+  if (cerradas.length) {
+    return { success: false, message: mensajeCerradas(cerradas), sale: null };
+  }
   const supabase = await createClient();
   const formData = Object.fromEntries(payload.entries());
   const parsedProducts = JSON.parse(formData.products as string);

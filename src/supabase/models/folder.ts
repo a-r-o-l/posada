@@ -16,6 +16,8 @@ export interface Folder {
   parent_folder: string | null;
   year: string | null;
   level: string | null;
+  // Último día en que se puede comprar en esta carpeta ("AAAA-MM-DD"); null = sin cierre
+  ventas_hasta?: string | null;
   created_at: string | null;
   updated_at: string | null;
 }

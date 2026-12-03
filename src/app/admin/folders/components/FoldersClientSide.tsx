@@ -31,6 +31,8 @@ import { School } from "@/supabase/models/school";
 import { Folder } from "@/supabase/models/folder";
 import { Grade } from "@/supabase/models/grade";
 import { useFolders } from "@/supabase/hooks/client/useFolders";
+import { Input } from "@/components/ui/input";
+import { fechaCorta, ventaCerrada } from "@/lib/ventas";
 
 function FoldersClientSide({
   schools,
@@ -43,8 +45,31 @@ function FoldersClientSide({
   folders: Folder[] | [];
   grades: Grade[];
 }) {
-  const { deleteFolder } = useFolders();
+  const { deleteFolder, updateFolder } = useFolders();
   const router = useRouter();
+  const [fechaCierre, setFechaCierre] = useState("");
+  const [guardandoCierre, setGuardandoCierre] = useState(false);
+
+  // Fecha de cierre de ventas (null = sin cierre) para una o varias carpetas
+  const ponerCierre = async (lista: Folder[], fecha: string | null) => {
+    setGuardandoCierre(true);
+    let errores = 0;
+    for (const f of lista) {
+      const r = await updateFolder(f.id, { ventas_hasta: fecha });
+      if (!r.success) errores++;
+    }
+    setGuardandoCierre(false);
+    if (errores) {
+      toast.error(`No se pudo guardar en ${errores} carpeta(s)`);
+    } else {
+      toast.success(
+        fecha
+          ? `Venta hasta el ${fechaCorta(fecha)} en ${lista.length} carpeta(s)`
+          : `Sin fecha de cierre en ${lista.length} carpeta(s)`,
+      );
+    }
+    router.refresh();
+  };
   const [openFolderModal, setOpenFolderModal] = useState(false);
   const [openAlert, setOpenAlert] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -113,7 +138,38 @@ function FoldersClientSide({
             </Suspense>
           </div>
         </div>
-        <div className="flex flex-row flex-wrap gap-5 w-full py-10 mt-10">
+        {!!folders?.length && (
+          <div className="mt-8 flex flex-wrap items-end gap-3 rounded-md border border-amber-300 bg-amber-50 p-4">
+            <div className="space-y-1">
+              <Label>Cerrar la venta de estas {folders.length} carpetas el</Label>
+              <Input
+                type="date"
+                className="w-48 bg-white"
+                value={fechaCierre}
+                onChange={(e) => setFechaCierre(e.target.value)}
+              />
+            </div>
+            <Button
+              disabled={!fechaCierre || guardandoCierre}
+              onClick={() => ponerCierre(folders, fechaCierre)}
+            >
+              Poner fecha a todas
+            </Button>
+            <Button
+              variant="outline"
+              disabled={guardandoCierre}
+              onClick={() => ponerCierre(folders, null)}
+            >
+              Quitar fecha a todas
+            </Button>
+            <p className="w-full text-xs text-amber-900">
+              Se puede comprar hasta ese día inclusive. Después las familias
+              ven las fotos pero no las pueden comprar. Para una sola carpeta,
+              cambiá la fecha en su fila.
+            </p>
+          </div>
+        )}
+        <div className="flex flex-row flex-wrap gap-5 w-full py-6 mt-4">
           <Table>
             <TableHeader>
               <TableRow>
@@ -121,6 +177,7 @@ function FoldersClientSide({
                 <TableHead>Nivel</TableHead>
                 <TableHead>Año</TableHead>
                 <TableHead>Privada</TableHead>
+                <TableHead>Venta hasta</TableHead>
                 <TableHead></TableHead>
               </TableRow>
             </TableHeader>
@@ -151,6 +208,29 @@ function FoldersClientSide({
                       ) : (
                         <LockOpen className="text-green-500" />
                       )}
+                    </TableCell>
+                    <TableCell
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-base"
+                    >
+                      <div className="flex items-center gap-2">
+                        <Input
+                          type="date"
+                          className="w-40"
+                          defaultValue={folder.ventas_hasta?.slice(0, 10) || ""}
+                          onBlur={(e) => {
+                            const nueva = e.target.value || null;
+                            if (nueva !== (folder.ventas_hasta?.slice(0, 10) || null)) {
+                              ponerCierre([folder], nueva);
+                            }
+                          }}
+                        />
+                        {ventaCerrada(folder.ventas_hasta) && (
+                          <span className="text-xs font-semibold text-red-600">
+                            CERRADA
+                          </span>
+                        )}
+                      </div>
                     </TableCell>
                     <TableCell className="text-sm text-gray-700" align="right">
                       <FolderDropDownMenu

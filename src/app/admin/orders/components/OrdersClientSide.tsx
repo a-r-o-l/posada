@@ -51,6 +51,7 @@ import { SaleFullDetails } from "@/supabase/models/sale";
 import { School } from "@/supabase/models/school";
 import PaymentBadge from "@/app/store/account/purchases/components/PaymentBadge";
 import { exportarPedidos } from "./exportarPedidos";
+import { revisarPendientesEnMP } from "@/server/revisarPagosAction";
 import {
   Popover,
   PopoverContent,
@@ -87,6 +88,7 @@ function OrdersClientSide({ schools = [] }: { schools?: School[] | [] }) {
   });
   const [state, setState] = useState("all");
   const [exportando, setExportando] = useState(false);
+  const [revisando, setRevisando] = useState(false);
   const { fetchSalesByDate, sales } = useSales();
   const fetchSalesByDateRef = useRef(fetchSalesByDate);
 
@@ -320,6 +322,36 @@ function OrdersClientSide({ schools = [] }: { schools?: School[] | [] }) {
                 }}
               >
                 {exportando ? "Armando Excel..." : "Exportar a Excel"}
+              </Button>
+            </div>
+            <div className="flex flex-col space-y-2 justify-end items-center w-60">
+              <Label>Mercado Pago</Label>
+              <Button
+                variant="outline"
+                className="w-full"
+                disabled={revisando}
+                onClick={async () => {
+                  setRevisando(true);
+                  try {
+                    const r = await revisarPendientesEnMP();
+                    if (r.success) {
+                      toast.success(r.message, { duration: 10000 });
+                      if (r.pagadas) {
+                        fetchSalesByDateRef.current(
+                          date?.from?.toISOString().split("T")[0] || "",
+                          date?.to?.toISOString().split("T")[0] || "",
+                          state,
+                        );
+                      }
+                    } else {
+                      toast.error(r.message);
+                    }
+                  } finally {
+                    setRevisando(false);
+                  }
+                }}
+              >
+                {revisando ? "Revisando..." : "Revisar pendientes en MP"}
               </Button>
             </div>
           </div>

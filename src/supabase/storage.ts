@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { pareceGrupo } from "@/lib/fotos";
 
 export const BUCKET_NAME = "posadasbucket";
 
@@ -166,6 +167,9 @@ export const createManyFilesSpb = async (
             folder_id: fileData.folderId,
             image_url: watermarkUrl,
             original_image_url: imageUrl,
+            // Grupo por el nombre (ej. "7D 2026.jpg"): bloquea Carpeta/Photobook
+            // desde el grupo. Se puede destildar en el panel.
+            is_group: pareceGrupo(fileData.fileName),
             created_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
           };

@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 // import { createSale, getSale, updateSale } from "./saleAction";
 import { updateSale, createSale, getSale } from "@/supabase/hooks/server/sales";
 import { IMPPreference } from "@/types/mercadopago";
+import { carpetasCerradas, mensajeCerradas } from "@/lib/ventasServidor";
 
 interface ISaleProduct {
   id: string;
@@ -81,6 +82,15 @@ export const createPayment = async (data: FormData) => {
     throw new Error("El token de acceso de MercadoPago no está configurado.");
   }
   try {
+    // Carpetas con la venta cerrada (folders.ventas_hasta): no se cobra
+    const cerradas = await carpetasCerradas(data);
+    if (cerradas.length) {
+      return {
+        success: false,
+        message: mensajeCerradas(cerradas),
+        url: "",
+      };
+    }
     const backUrls = await getBackUrls();
     const res = await createSale(data);
     if (res.success) {

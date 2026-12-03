@@ -31,6 +31,7 @@ import React, { useCallback, useEffect, useMemo } from "react";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import TransferProofModal from "./TransferProofModal";
+import { revisarOrdenEnMP } from "@/server/revisarPagosAction";
 import { toast } from "sonner";
 import { SaleFullDetails } from "@/supabase/models/sale";
 import { useProfileStudents } from "@/supabase/hooks/client/useProfileStudents";
@@ -50,6 +51,7 @@ function OrderDetailClient({ sale }: { sale: SaleFullDetails }) {
     useProfileStudents();
   const [proofModalOpen, setProofModalOpen] = React.useState(false);
   const [approving, setApproving] = React.useState(false);
+  const [revisandoMP, setRevisandoMP] = React.useState(false);
   const [proofUrl, setProofUrl] = React.useState<string>("");
 
   const changeIsNewSaleToFalse = useCallback(async () => {
@@ -383,16 +385,41 @@ function OrderDetailClient({ sale }: { sale: SaleFullDetails }) {
           >
             <ArrowLeft />
           </Button>
-          <Button
-            variant="outline"
-            onClick={() => {
-              console.log(sale);
-              generatePDF();
-            }}
-          >
-            <Download />
-            Descargar
-          </Button>
+          <div className="flex items-center gap-3">
+            {sale.status !== "approved" && (
+              <Button
+                variant="outline"
+                disabled={revisandoMP}
+                onClick={async () => {
+                  setRevisandoMP(true);
+                  try {
+                    const r = await revisarOrdenEnMP(sale.id);
+                    if (r.success) {
+                      toast.success(r.message, { duration: 8000 });
+                      if (r.resultado === "pagada" || r.resultado === "actualizada") {
+                        router.refresh();
+                      }
+                    } else {
+                      toast.error(r.message);
+                    }
+                  } finally {
+                    setRevisandoMP(false);
+                  }
+                }}
+              >
+                {revisandoMP ? "Revisando..." : "Revisar en Mercado Pago"}
+              </Button>
+            )}
+            <Button
+              variant="outline"
+              onClick={() => {
+                generatePDF();
+              }}
+            >
+              <Download />
+              Descargar
+            </Button>
+          </div>
         </div>
         <CardTitle></CardTitle>
         <CardDescription></CardDescription>
