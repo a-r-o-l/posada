@@ -6,7 +6,7 @@
 //  - la familia NO hizo después otra compra que sí pagó (muchos reintentan
 //    en una orden nueva: a esos no se les escribe);
 //  - una sola vez por orden (queda anotado en sales.recordatorio_enviado).
-import { supabaseAdmin } from "@/supabase/supabase";
+import { supabaseAdmin } from "@/supabase/admin";
 import { sendEmail } from "@/lib/brevo";
 
 const HORA = 60 * 60 * 1000;

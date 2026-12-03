@@ -1,5 +1,5 @@
 // Solo del lado del servidor (usa la llave maestra): NO importar en pantallas.
-import { supabaseAdmin } from "@/supabase/supabase";
+import { supabaseAdmin } from "@/supabase/admin";
 import { fechaCorta, ventaCerrada } from "@/lib/ventas";
 
 // Nombres de las carpetas del carrito cuya venta ya cerró. Si algo falla al

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabaseAdmin } from "@/supabase/supabase";
+import { hayLlaveMaestra, supabaseAdmin } from "@/supabase/admin";
 
 // Chequeo de salud para el aviso de caídas (UptimeRobot lo visita cada 5 min).
 // Prueba con la llave maestra (la misma que usa el aviso de pago de Mercado
@@ -10,9 +10,10 @@ export const dynamic = "force-dynamic";
 const sinCache = { "Cache-Control": "no-store, max-age=0" };
 
 export async function GET() {
-  const faltan = ["NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY", "MP_ACCESS_TOKEN"].filter(
-    (nombre) => !process.env[nombre],
-  );
+  const faltan = [
+    hayLlaveMaestra() ? "" : "llave maestra de Supabase",
+    process.env.MP_ACCESS_TOKEN ? "" : "llave de Mercado Pago",
+  ].filter(Boolean);
   if (faltan.length) {
     // Sin nombres de variables: "MP_ACCESS_TOKEN" contiene "OK" y engañaría
     // al aviso (que busca "OK")

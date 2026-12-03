@@ -1,6 +1,6 @@
 import { generateRandomNumber } from "@/lib/utilsFunctions";
 import { createClient } from "@/supabase/server";
-import { supabaseAdmin } from "@/supabase/supabase";
+import { supabaseAdmin } from "@/supabase/admin";
 // import { serverUploadFile } from "@/supabase/serverStorage";
 
 interface GetAllSalesByDateParams {

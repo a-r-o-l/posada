@@ -5,7 +5,7 @@
 // aunque la familia haya pagado. Esto le pregunta a Mercado Pago por cada
 // orden pendiente (por su número, que va como external_reference) y anota el
 // resultado igual que lo haría el aviso.
-import { supabaseAdmin } from "@/supabase/supabase";
+import { supabaseAdmin } from "@/supabase/admin";
 import { updateSale } from "@/supabase/hooks/server/sales";
 
 const TOKEN = () => process.env.MP_ACCESS_TOKEN as string;
