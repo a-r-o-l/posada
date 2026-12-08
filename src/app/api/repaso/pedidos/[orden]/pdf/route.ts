@@ -47,7 +47,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ orden: s
     const { data: venta, error } = await supabaseAdmin
       .from("sales")
       .select("id, order, account_id, total, status, created_at, profile:profile(name, lastname, email, phone)")
-      .eq("order", orden)
+      // La columna se llama "order", que para la base es palabra reservada en
+      // la dirección (?order=...): se filtra con or=(order.eq.N), que no choca.
+      // "orden" ya se validó arriba: solo números.
+      .or(`order.eq.${orden}`)
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (!venta) {
